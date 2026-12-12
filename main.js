@@ -27,6 +27,14 @@
   }, { rootMargin: '-45% 0px -50% 0px' });
   document.querySelectorAll('main section[id]').forEach(s => spy.observe(s));
 
+  // Scroll progress bar
+  const bar = document.createElement('div'); bar.className = 'progress'; document.body.appendChild(bar);
+  const prog = () => { const max = document.documentElement.scrollHeight - innerHeight; bar.style.transform = 'scaleX(' + (max > 0 ? scrollY / max : 0) + ')'; };
+  window.addEventListener('scroll', prog, { passive: true }); prog();
+
+  // Stagger sibling cards as they reveal
+  document.querySelectorAll('.reveal').forEach(el => { const sibs = [...el.parentElement.children].filter(c => c.classList.contains('reveal')); const i = sibs.indexOf(el); if (i > 0) el.style.setProperty('--d', Math.min(i, 6) * 80 + 'ms'); });
+
   // Reveal on scroll
   const reveal = new IntersectionObserver(entries => {
     entries.forEach(en => { if (en.isIntersecting) { en.target.classList.add('in'); reveal.unobserve(en.target); } });
