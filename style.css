@@ -566,3 +566,25 @@ footer{border-top:0}
 .cta-card{grid-template-columns:minmax(0,1fr) minmax(0,1.08fr)}
 #email{font-size:15px;overflow-wrap:normal;word-break:normal}
 @media (max-width:900px){.cta-card{grid-template-columns:1fr}}
+
+/* ---- v9 mobile hero: centred profile header ---- */
+.mmeta{display:none}
+@media (max-width:860px){
+  .hero .wrap.top>div:first-child{text-align:center}
+  .mhead{display:block!important;position:relative;width:124px;height:124px;margin:4px auto 20px!important;padding:4px!important;border-radius:50%!important;border:0!important;
+    background:linear-gradient(135deg,var(--blue),#36c5f0 50%,var(--green))!important;box-shadow:0 14px 34px rgba(10,92,255,.25)!important;backdrop-filter:none!important}
+  .mav{display:block;width:100%!important;height:100%!important;border-radius:50%!important;overflow:hidden;border:4px solid var(--bg);background:linear-gradient(160deg,#e9f0ff,#fff)}
+  .mav img{width:100%;height:100%;object-fit:cover;object-position:center 22%;mix-blend-mode:multiply}
+  .mdot{position:absolute;right:10px;bottom:10px;width:20px;height:20px;border-radius:50%;background:var(--green);border:3.5px solid var(--bg);box-shadow:0 0 0 0 rgba(0,160,90,.45);animation:pulse 2.4s infinite}
+  .hero .pill{display:none}
+  .hero h1{font-size:clamp(36px,10vw,52px);margin-bottom:10px}
+  .role{font-size:18px;line-height:1.35;margin-bottom:12px}
+  .mmeta{display:flex;flex-wrap:wrap;justify-content:center;align-items:center;gap:6px 8px;font-size:14px;font-weight:600;color:var(--mute);margin:0 0 20px}
+  .mmeta svg{width:16px;height:16px;color:var(--blue)}
+  .mmeta .avail{display:inline-flex;align-items:center;gap:6px;color:var(--green)}
+  .mmeta .pulse{width:7px;height:7px}
+  .lede{margin-left:auto;margin-right:auto;font-size:16px;line-height:1.65}
+  .actions{justify-content:center}
+  .socials{justify-content:center}
+}
+@media (max-width:360px){.mmeta .sep{display:none}}
