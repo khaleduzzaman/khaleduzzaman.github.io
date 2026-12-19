@@ -4,14 +4,16 @@
   'use strict';
   var WA_NUMBER = '60172429670';
 
-  var ROBOT = '<svg class="kb-robot" viewBox="0 0 48 48" aria-hidden="true">' +
-    '<g class="kb-ant"><line x1="24" y1="9" x2="24" y2="3" stroke="#fff" stroke-width="2.4" stroke-linecap="round"/><circle cx="24" cy="3" r="2.6" fill="#4ade80"/></g>' +
-    '<rect x="8" y="10" width="32" height="26" rx="10" fill="#fff"/>' +
-    '<rect x="4" y="19" width="4" height="9" rx="2" fill="#dbe4ff"/><rect x="40" y="19" width="4" height="9" rx="2" fill="#dbe4ff"/>' +
-    '<rect x="12" y="15" width="24" height="15" rx="7" fill="#0b1b4d"/>' +
-    '<ellipse class="kb-eye" cx="19" cy="22.5" rx="2.8" ry="3.2" fill="#5eead4"/><ellipse class="kb-eye" cx="29" cy="22.5" rx="2.8" ry="3.2" fill="#5eead4"/>' +
-    '<path d="M20 27.2q4 2.6 8 0" stroke="#5eead4" stroke-width="1.8" fill="none" stroke-linecap="round"/>' +
-    '<rect x="16" y="37" width="16" height="7" rx="3.5" fill="#dbe4ff"/></svg>';
+  var ROBOT = '<svg class="kb-robot" viewBox="0 0 64 64" aria-hidden="true"><g class="kb-dance">' +
+    '<g class="kb-arm-l"><path d="M17 40 Q9 44 8 51" stroke="#dbe4ff" stroke-width="4.5" fill="none" stroke-linecap="round"/><circle cx="8" cy="52" r="3.6" fill="#fff"/></g>' +
+    '<g class="kb-arm-r"><path d="M47 40 Q55 34 56 25" stroke="#dbe4ff" stroke-width="4.5" fill="none" stroke-linecap="round"/><circle cx="56" cy="23.5" r="3.8" fill="#fff"/></g>' +
+    '<rect x="22" y="38" width="20" height="15" rx="6" fill="#dbe4ff"/><circle cx="32" cy="45.5" r="2.6" fill="#4ade80"/>' +
+    '<g class="kb-head"><g class="kb-ant"><line x1="32" y1="9" x2="32" y2="3.5" stroke="#fff" stroke-width="2.6" stroke-linecap="round"/><circle cx="32" cy="3.5" r="3" fill="#4ade80"/></g>' +
+    '<rect x="15" y="9" width="34" height="28" rx="11" fill="#fff"/>' +
+    '<rect x="19" y="14" width="26" height="17" rx="8" fill="#0b1b4d"/>' +
+    '<ellipse class="kb-eye" cx="27" cy="22" rx="3" ry="3.4" fill="#5eead4"/><ellipse class="kb-eye" cx="37" cy="22" rx="3" ry="3.4" fill="#5eead4"/>' +
+    '<path d="M28 27 q4 3 8 0" stroke="#5eead4" stroke-width="2" fill="none" stroke-linecap="round"/></g>' +
+    '</g></svg>';
   var ICON_SEND = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M22 2 11 13M22 2l-7 20-4-9-9-4 20-7Z"/></svg>';
   var ICON_CLOSE = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><path d="M18 6 6 18M6 6l12 12"/></svg>';
   var ICON_RESET = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 12a9 9 0 1 0 3-6.7L3 8"/><path d="M3 3v5h5"/></svg>';
