@@ -600,3 +600,21 @@ footer{border-top:0}
 .cvc .dl{font-weight:700;color:var(--c);font-size:.92rem}
 @media (max-width:1000px){.cvs{grid-template-columns:repeat(2,minmax(0,1fr))}}
 @media (max-width:560px){.cvs{grid-template-columns:1fr}}
+
+/* CV preview viewer */
+.cvv{position:fixed;inset:0;z-index:10000;background:rgba(6,9,14,.82);backdrop-filter:blur(6px);-webkit-backdrop-filter:blur(6px);display:flex;flex-direction:column;opacity:0;transition:opacity .2s}
+.cvv.on{opacity:1}
+.cvv[hidden]{display:none}
+.cvv-bar{display:flex;align-items:center;gap:12px;padding:calc(12px + env(safe-area-inset-top)) max(16px,3vw) 12px;background:var(--card);border-bottom:1px solid var(--line);color:var(--ink)}
+.cvv-bar b{font-size:17px;flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.cvv-act{display:flex;gap:8px;flex:none}
+.cvv-btn{display:inline-flex;align-items:center;gap:8px;min-height:42px;padding:0 16px;border-radius:999px;border:1.5px solid var(--blue);background:var(--blue);color:#fff;font:700 15px/1 inherit;font-family:inherit;text-decoration:none;cursor:pointer}
+.cvv-btn svg{width:18px;height:18px}
+.cvv-btn.cvv-ghost{background:transparent;color:var(--ink);border-color:var(--line)}
+.cvv-x{padding:0;width:42px;justify-content:center}
+.cvv-pages{flex:1;overflow-y:auto;overscroll-behavior:contain;-webkit-overflow-scrolling:touch;padding:22px 16px calc(28px + env(safe-area-inset-bottom));display:flex;flex-direction:column;align-items:center;gap:18px}
+.cvv-pages img{display:block;width:min(100%,860px);height:auto;background:#fff;border-radius:6px;box-shadow:0 18px 50px rgba(0,0,0,.45)}
+html.cvv-lock,html.cvv-lock body{overflow:hidden!important;overscroll-behavior:none}
+html.cvv-lock body{position:fixed;left:0;right:0;width:100%}
+@media (max-width:600px){.cvv-btn span{display:none}.cvv-btn{width:42px;padding:0;justify-content:center}.cvv-dl{width:auto;padding:0 14px}.cvv-dl span{display:inline}.cvv-pages{padding:12px 8px 24px;gap:10px}}
+.cvv-pdf{font-style:normal}@media (max-width:600px){.cvv-pdf{display:none}.cvv-bar b{font-size:16px}}
