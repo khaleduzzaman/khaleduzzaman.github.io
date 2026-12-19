@@ -32,7 +32,8 @@
 .buy{display:flex;flex-wrap:wrap;gap:12px;align-items:center;margin-top:16px}
 .price{color:var(--mute);font-size:15px}.price b{color:var(--ink-2);font-size:18px}
 .svc .price{margin:0 0 12px}
-.info.wide{grid-column:1/-1}
+.svc .thumb{display:block;width:calc(100% + 52px);max-width:none;height:auto;margin:-26px -26px 18px;aspect-ratio:16/10;object-fit:cover;object-position:top left;border-radius:var(--radius) var(--radius) 0 0;border-bottom:1px solid var(--line);background:var(--bg)}
+.svc .thumb.contain{object-fit:contain;object-position:center;background:#fff}
 @media (max-width:760px){.plans{grid-template-columns:repeat(2,minmax(0,1fr))}}
 </style>
 </head>
@@ -84,7 +85,8 @@
     </article>
 
     <article class="show reveal" id="avigo-reach">
-      <div class="info wide">
+      <a class="shot" href="https://wa.me/60172429670?text=I%20want%20a%20demo%20of%20Avigo%20Reach" rel="noopener"><img src="avigo-reach.jpg" alt="Avigo Reach dashboard with sample data: customers by country, new registrations and consent health" width="1200" height="823" loading="lazy"></a>
+      <div class="info">
         <div class="meta-row"><span class="flag">Paid pilot</span><span class="when-v">For remittance companies and other money services businesses</span></div>
         <h3>Avigo Reach</h3>
         <p class="kind">Customer intelligence and WhatsApp marketing for businesses with large customer lists</p>
@@ -109,7 +111,9 @@
     <h2>Software built for your business</h2>
     <p class="intro">You get a short written plan and a fixed price before any work starts. Pay half to start and half on delivery.</p>
     <div class="services">
-      <article class="svc reveal"><span class="sv-ic" style="--c:var(--blue)"><svg width="20" height="20" aria-hidden="true"><use href="#i-chart"/></svg></span><h3>Business dashboard</h3><p>Sales, branches, staff or stock on one screen, from the spreadsheets or systems you already use.</p><p class="price">From <b>US$250</b></p><a class="go" href="https://wa.me/60172429670?text=Quote%20for%20a%20business%20dashboard" rel="noopener">Get a quote</a></article>
+      <article class="svc reveal"><img class="thumb" src="svc-dashboard.jpg" alt="Analytics dashboard I built, shown with sample data" width="900" height="585" loading="lazy"><h3>Business dashboard</h3><p>Sales, branches, staff or stock on one screen, from the spreadsheets or systems you already use.</p><p class="price">From <b>US$250</b></p><a class="go" href="https://wa.me/60172429670?text=Quote%20for%20a%20business%20dashboard" rel="noopener">Get a quote</a></article>
+      <article class="svc reveal"><img class="thumb" src="avigo-pathways.jpg" alt="avigopathways.com, a website I built with a 1,400+ programme course finder" width="1074" height="718" loading="lazy"><h3>Business website</h3><p>A fast, mobile-friendly website in English and Bangla, with enquiry forms that reach your WhatsApp.</p><p class="price">From <b>US$250</b></p><a class="go" href="https://wa.me/60172429670?text=Quote%20for%20a%20business%20website" rel="noopener">Get a quote</a></article>
+      <article class="svc reveal"><img class="thumb contain" src="ps-global.jpg" alt="PS Global app screens on Google Play, an app I co-founded" width="775" height="267" loading="lazy"><h3>Mobile app</h3><p>An app your customers install on Android or iPhone, published on Google Play when you need it.</p><p class="price">From <b>US$700</b></p><a class="go" href="https://wa.me/60172429670?text=Quote%20for%20a%20mobile%20app" rel="noopener">Get a quote</a></article>
       <article class="svc reveal"><span class="sv-ic" style="--c:var(--green)"><svg width="20" height="20" aria-hidden="true"><use href="#i-users"/></svg></span><h3>WhatsApp and CRM automation</h3><p>Lead capture, follow-up reminders and customer messages that run on their own.</p><p class="price">From <b>US$300</b></p><a class="go" href="https://wa.me/60172429670?text=Quote%20for%20WhatsApp%20or%20CRM%20automation" rel="noopener">Get a quote</a></article>
       <article class="svc reveal"><span class="sv-ic" style="--c:var(--red)"><svg width="20" height="20" aria-hidden="true"><use href="#i-rocket"/></svg></span><h3>Web app or MVP</h3><p>A working first version of your idea on Firebase or Node.js, ready to show customers.</p><p class="price">From <b>US$600</b></p><a class="go" href="https://wa.me/60172429670?text=Quote%20for%20a%20web%20app%20or%20MVP" rel="noopener">Get a quote</a></article>
       <article class="svc reveal"><span class="sv-ic" style="--c:var(--amber)"><svg width="20" height="20" aria-hidden="true"><use href="#i-code"/></svg></span><h3>API integration</h3><p>Connect two systems you already use so data moves between them without retyping.</p><p class="price">From <b>US$200</b></p><a class="go" href="https://wa.me/60172429670?text=Quote%20for%20an%20API%20integration" rel="noopener">Get a quote</a></article>
