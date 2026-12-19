@@ -71,8 +71,8 @@
 
 .kb-chips{display:flex;flex-wrap:wrap;gap:8px;padding:2px 0 6px;animation:kb-in .25s ease}
 .kb-chip{border:1.5px solid color-mix(in srgb,var(--kb-blue) 45%,var(--kb-line));background:var(--kb-bg);color:var(--kb-ink);border-radius:999px;
-  padding:8px 13px;font:600 14px/1.25 inherit;font-family:inherit;cursor:pointer;text-align:left;transition:background .15s,border-color .15s,transform .15s}
-.kb-chip:hover{border-color:var(--kb-blue);background:color-mix(in srgb,var(--kb-blue) 8%,var(--kb-bg));transform:translateY(-1px)}
+  padding:8px 13px;font:600 14px/1.25 inherit;font-family:inherit;cursor:pointer;text-align:left;transition:background .15s,border-color .15s,box-shadow .15s}
+.kb-chip:hover{border-color:var(--kb-blue);background:color-mix(in srgb,var(--kb-blue) 8%,var(--kb-bg));box-shadow:0 2px 8px color-mix(in srgb,var(--kb-blue) 20%,transparent)}
 .kb-chip.kb-svc{border-radius:14px;width:100%;display:flex;gap:10px;align-items:flex-start;padding:10px 12px}
 .kb-chip.kb-svc em{font-style:normal;font-size:20px;line-height:1}
 .kb-chip.kb-svc small{display:block;font-weight:500;color:var(--kb-mute);font-size:12.5px;margin-top:2px}
