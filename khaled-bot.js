@@ -247,14 +247,35 @@
     });
   }
 
+  var lockY = 0, locked = false, mq = window.matchMedia('(max-width: 600px)');
+  function lockPage() {
+    if (locked || !mq.matches) return;
+    lockY = window.scrollY || window.pageYOffset; locked = true;
+    document.documentElement.classList.add('kb-lock'); document.body.style.top = -lockY + 'px';
+  }
+  function unlockPage() {
+    if (!locked) return; locked = false;
+    var html = document.documentElement, sb = html.style.scrollBehavior;
+    html.classList.remove('kb-lock'); document.body.style.top = '';
+    html.style.scrollBehavior = 'auto'; window.scrollTo(0, lockY); html.style.scrollBehavior = sb;
+  }
+  // Keep the chat above the phone keyboard
+  function fitViewport() {
+    var vv = window.visualViewport;
+    if (!vv || !mq.matches || !root.classList.contains('kb-open')) { panel.style.height = ''; panel.style.top = ''; return; }
+    panel.style.height = vv.height + 'px'; panel.style.top = vv.offsetTop + 'px'; scroll();
+  }
+
   function open() {
+    lockPage(); fitViewport();
     root.classList.add('kb-open'); hideTip(); clearTimeout(tipTimer);
     launch.setAttribute('aria-expanded', 'true'); panel.setAttribute('aria-hidden', 'false');
     if (!state) start();
     setTimeout(function () { (input.disabled ? panel.querySelector('.kb-chip, .kb-close') : input).focus(); }, 250);
   }
   function close() {
-    root.classList.remove('kb-open'); launch.setAttribute('aria-expanded', 'false'); panel.setAttribute('aria-hidden', 'true'); launch.focus();
+    root.classList.remove('kb-open'); launch.setAttribute('aria-expanded', 'false'); panel.setAttribute('aria-hidden', 'true');
+    unlockPage(); fitViewport(); launch.focus({ preventScroll: true });
     schedule(20000);
   }
 
@@ -274,7 +295,7 @@
 
     panel = el('div', 'kb-panel'); panel.id = 'kb-panel'; panel.setAttribute('role', 'dialog'); panel.setAttribute('aria-label', 'Avi enquiry assistant'); panel.setAttribute('aria-hidden', 'true');
     var head = el('div', 'kb-head'); var av = el('div', 'kb-av'); av.innerHTML = ROBOT;
-    var who = el('div'); who.appendChild(el('b', null, 'Avi')); who.appendChild(el('span', null, "Khaleduzzaman's assistant · replies within a day"));
+    var who = el('div'); who.appendChild(el('b', null, 'Avi')); who.appendChild(el('span', null, "Khaleduzzaman's assistant · online"));
     var tools = el('div', 'kb-tools');
     var rs = el('button'); rs.type = 'button'; rs.setAttribute('aria-label', 'Start over'); rs.title = 'Start over'; rs.innerHTML = ICON_RESET; rs.addEventListener('click', start);
     var cl = el('button', 'kb-close'); cl.type = 'button'; cl.setAttribute('aria-label', 'Close chat'); cl.innerHTML = ICON_CLOSE; cl.addEventListener('click', close);
@@ -293,6 +314,9 @@
     setInput(false);
     document.addEventListener('keydown', function (e) { if (e.key === 'Escape' && root.classList.contains('kb-open')) close(); });
     trackPointer(); schedule(3000);
+    if (window.visualViewport) { visualViewport.addEventListener('resize', fitViewport); visualViewport.addEventListener('scroll', fitViewport); }
+    var onMq = function () { if (!root.classList.contains('kb-open')) return; if (mq.matches) { lockPage(); } else { unlockPage(); } fitViewport(); };
+    if (mq.addEventListener) mq.addEventListener('change', onMq); else if (mq.addListener) mq.addListener(onMq);
     // Any link or button marked data-khaled opens the assistant
     document.addEventListener('click', function (e) { var t = e.target.closest && e.target.closest('[data-khaled]'); if (t) { e.preventDefault(); open(); } });
   }
