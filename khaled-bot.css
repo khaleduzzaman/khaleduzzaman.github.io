@@ -1,0 +1,102 @@
+/* Khaled assistant: floating enquiry chat that hands off to WhatsApp */
+.kb-root{--kb-blue:var(--blue,#0a5cff);--kb-bg:var(--card,#fff);--kb-surface:var(--surface,#f3f6ff);--kb-ink:var(--ink,#0b0d12);--kb-mute:var(--mute,#5d6472);--kb-line:var(--line,#e3e6eb);
+  position:fixed;right:22px;bottom:22px;z-index:9999;font-family:"Figtree",system-ui,-apple-system,"Segoe UI",sans-serif;color:var(--kb-ink)}
+.kb-root *{box-sizing:border-box}
+
+/* Launcher */
+.kb-launch{position:relative;width:72px;height:72px;border-radius:50%;border:0;cursor:pointer;padding:0;
+  background:radial-gradient(120% 120% at 30% 20%,#5b8cff 0%,#0a5cff 45%,#3b2dbf 100%);
+  box-shadow:0 14px 34px rgba(10,92,255,.45),0 0 0 6px color-mix(in srgb,#0a5cff 14%,transparent);
+  animation:kb-bob 3.2s ease-in-out infinite;display:grid;place-items:center}
+.kb-launch:hover{transform:scale(1.05)}
+.kb-launch:focus-visible{outline:3px solid #fff;outline-offset:4px}
+.kb-launch .kb-ring{position:absolute;inset:-6px;border-radius:50%;border:2px solid #5b8cff;opacity:0;animation:kb-ping 2.6s ease-out infinite}
+.kb-launch .kb-badge{position:absolute;top:2px;right:2px;width:16px;height:16px;border-radius:50%;background:#22c55e;border:3px solid #fff}
+.kb-robot{width:46px;height:46px}
+.kb-robot .kb-eye{transform-origin:center;animation:kb-blink 4.5s infinite}
+.kb-robot .kb-ant{transform-origin:24px 9px;animation:kb-wiggle 2.4s ease-in-out infinite}
+.kb-open .kb-launch{animation:none}
+
+/* Proactive bubble */
+.kb-hello{position:absolute;right:84px;bottom:12px;display:block;width:min(250px,calc(100vw - 110px));text-align:left;background:var(--kb-bg);color:var(--kb-ink);
+  border:1px solid var(--kb-line);border-radius:18px 18px 4px 18px;padding:12px 34px 12px 14px;font-size:15px;line-height:1.4;font-weight:600;
+  box-shadow:0 14px 34px rgba(0,0,0,.22);cursor:pointer;opacity:0;transform:translateY(8px) scale(.96);pointer-events:none;transition:opacity .3s,transform .3s}
+.kb-hello.show{opacity:1;transform:none;pointer-events:auto}
+.kb-hello small{display:block!important;width:auto;font-weight:500;color:var(--kb-mute);font-size:13px;margin-top:2px}
+.kb-hello .kb-x{position:absolute;top:6px;right:6px;width:24px;height:24px;border:0;border-radius:50%;background:transparent;color:var(--kb-mute);font-size:16px;cursor:pointer;line-height:1}
+.kb-hello .kb-x:hover{background:var(--kb-surface)}
+
+/* Panel */
+.kb-panel{position:absolute;right:0;bottom:88px;width:390px;height:min(620px,calc(100vh - 130px));background:var(--kb-bg);border:1px solid var(--kb-line);
+  border-radius:22px;box-shadow:0 24px 60px rgba(0,0,0,.32);display:flex;flex-direction:column;overflow:hidden;
+  opacity:0;transform:translateY(14px) scale(.97);transform-origin:bottom right;pointer-events:none;transition:opacity .22s,transform .22s}
+.kb-open .kb-panel{opacity:1;transform:none;pointer-events:auto}
+.kb-head{display:flex;align-items:center;gap:12px;padding:14px 14px 14px 16px;color:#fff;
+  background:linear-gradient(120deg,#0a5cff 0%,#3b2dbf 100%)}
+.kb-head .kb-av{width:40px;height:40px;border-radius:50%;background:rgba(255,255,255,.18);display:grid;place-items:center;flex:none}
+.kb-head .kb-av svg{width:30px;height:30px}
+.kb-head b{display:block;font-size:16px}
+.kb-head span{font-size:12.5px;opacity:.9;display:flex;align-items:center;gap:6px}
+.kb-head span::before{content:"";width:8px;height:8px;border-radius:50%;background:#4ade80}
+.kb-head .kb-tools{margin-left:auto;display:flex;gap:4px}
+.kb-head button{width:34px;height:34px;border-radius:10px;border:0;background:rgba(255,255,255,.14);color:#fff;cursor:pointer;display:grid;place-items:center}
+.kb-head button:hover{background:rgba(255,255,255,.26)}
+.kb-head button svg{width:18px;height:18px}
+
+.kb-log{flex:1;overflow-y:auto;padding:16px 14px 8px;display:flex;flex-direction:column;gap:10px;background:var(--kb-surface);scroll-behavior:smooth}
+.kb-msg{max-width:86%;padding:10px 13px;border-radius:16px;font-size:15px;line-height:1.45;white-space:pre-wrap;word-wrap:break-word;animation:kb-in .25s ease}
+.kb-bot{align-self:flex-start;background:var(--kb-bg);border:1px solid var(--kb-line);border-bottom-left-radius:4px}
+.kb-me{align-self:flex-end;background:var(--kb-blue);color:#fff;border-bottom-right-radius:4px}
+.kb-typing{align-self:flex-start;display:flex;gap:4px;padding:12px 14px;background:var(--kb-bg);border:1px solid var(--kb-line);border-radius:16px;border-bottom-left-radius:4px}
+.kb-typing i{width:7px;height:7px;border-radius:50%;background:var(--kb-mute);animation:kb-dot 1s infinite}
+.kb-typing i:nth-child(2){animation-delay:.15s}.kb-typing i:nth-child(3){animation-delay:.3s}
+
+.kb-chips{display:flex;flex-wrap:wrap;gap:8px;padding:2px 0 6px;animation:kb-in .25s ease}
+.kb-chip{border:1.5px solid color-mix(in srgb,var(--kb-blue) 45%,var(--kb-line));background:var(--kb-bg);color:var(--kb-ink);border-radius:999px;
+  padding:8px 13px;font:600 14px/1.25 inherit;font-family:inherit;cursor:pointer;text-align:left;transition:background .15s,border-color .15s,transform .15s}
+.kb-chip:hover{border-color:var(--kb-blue);background:color-mix(in srgb,var(--kb-blue) 8%,var(--kb-bg));transform:translateY(-1px)}
+.kb-chip.kb-svc{border-radius:14px;width:100%;display:flex;gap:10px;align-items:flex-start;padding:10px 12px}
+.kb-chip.kb-svc em{font-style:normal;font-size:20px;line-height:1}
+.kb-chip.kb-svc small{display:block;font-weight:500;color:var(--kb-mute);font-size:12.5px;margin-top:2px}
+.kb-chip.kb-ghost{border-style:dashed;color:var(--kb-mute)}
+
+.kb-card{align-self:stretch;background:var(--kb-bg);border:1px solid var(--kb-line);border-radius:16px;padding:14px;font-size:14px;animation:kb-in .25s ease}
+.kb-card h4{margin:0 0 8px;font-size:15px}
+.kb-card dl{margin:0;display:grid;grid-template-columns:auto 1fr;gap:5px 10px}
+.kb-card dt{color:var(--kb-mute);font-weight:600}
+.kb-card dd{margin:0;word-break:break-word}
+.kb-actions{display:grid;gap:8px;margin-top:12px}
+.kb-wa{display:flex;align-items:center;justify-content:center;gap:8px;min-height:46px;border-radius:999px;border:0;background:#25d366;color:#08311a;font:800 15px inherit;font-family:inherit;cursor:pointer;text-decoration:none}
+.kb-wa:hover{filter:brightness(1.05)}
+.kb-wa svg{width:20px;height:20px}
+.kb-sec{min-height:40px;border-radius:999px;border:1.5px solid var(--kb-line);background:transparent;color:var(--kb-ink);font:700 14px inherit;font-family:inherit;cursor:pointer}
+.kb-note{font-size:12px;color:var(--kb-mute);margin:8px 0 0;text-align:center}
+
+.kb-form{display:flex;gap:8px;padding:10px;border-top:1px solid var(--kb-line);background:var(--kb-bg)}
+.kb-form textarea{flex:1;resize:none;height:44px;max-height:120px;border:1.5px solid var(--kb-line);border-radius:14px;padding:11px 12px;font:15px/1.35 inherit;font-family:inherit;background:var(--kb-surface);color:var(--kb-ink)}
+.kb-form textarea:focus{outline:none;border-color:var(--kb-blue)}
+.kb-form textarea:disabled{opacity:.55}
+.kb-form button{width:44px;height:44px;border-radius:50%;border:0;background:var(--kb-blue);color:#fff;cursor:pointer;display:grid;place-items:center;flex:none}
+.kb-form button:disabled{opacity:.4;cursor:default}
+.kb-form button svg{width:20px;height:20px}
+.kb-err{color:#e6261f;font-size:13px;padding:0 14px 6px;min-height:0}
+
+@keyframes kb-bob{0%,100%{transform:translateY(0)}50%{transform:translateY(-6px)}}
+@keyframes kb-ping{0%{opacity:.7;transform:scale(1)}80%,100%{opacity:0;transform:scale(1.35)}}
+@keyframes kb-blink{0%,92%,100%{transform:scaleY(1)}95%{transform:scaleY(.1)}}
+@keyframes kb-wiggle{0%,100%{transform:rotate(-8deg)}50%{transform:rotate(8deg)}}
+@keyframes kb-in{from{opacity:0;transform:translateY(6px)}to{opacity:1;transform:none}}
+@keyframes kb-dot{0%,100%{opacity:.3;transform:translateY(0)}50%{opacity:1;transform:translateY(-3px)}}
+
+@media (max-width:600px){
+  .kb-root{right:14px;bottom:14px}
+  .kb-launch{width:62px;height:62px}
+  .kb-robot{width:40px;height:40px}
+  .kb-hello{right:72px;bottom:8px}
+  .kb-panel{position:fixed;inset:auto 0 0 0;width:100%;height:min(88vh,100dvh);border-radius:20px 20px 0 0;bottom:0}
+  .kb-open .kb-launch{display:none}
+}
+@media (prefers-reduced-motion:reduce){
+  .kb-launch,.kb-launch .kb-ring,.kb-robot .kb-eye,.kb-robot .kb-ant,.kb-msg,.kb-chips,.kb-card,.kb-typing i{animation:none!important}
+}
+.kb-hello .kb-ht{display:block}

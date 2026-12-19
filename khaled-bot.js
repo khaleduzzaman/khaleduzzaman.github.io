@@ -1,0 +1,240 @@
+/* Khaled assistant: guided enquiry chat that builds a structured message and opens it in WhatsApp.
+   Nothing is stored or sent anywhere except the WhatsApp chat the visitor opens themselves. */
+(function () {
+  'use strict';
+  var WA_NUMBER = '60172429670';
+
+  var ROBOT = '<svg class="kb-robot" viewBox="0 0 48 48" aria-hidden="true">' +
+    '<g class="kb-ant"><line x1="24" y1="9" x2="24" y2="3" stroke="#fff" stroke-width="2.4" stroke-linecap="round"/><circle cx="24" cy="3" r="2.6" fill="#4ade80"/></g>' +
+    '<rect x="8" y="10" width="32" height="26" rx="10" fill="#fff"/>' +
+    '<rect x="4" y="19" width="4" height="9" rx="2" fill="#dbe4ff"/><rect x="40" y="19" width="4" height="9" rx="2" fill="#dbe4ff"/>' +
+    '<rect x="12" y="15" width="24" height="15" rx="7" fill="#0b1b4d"/>' +
+    '<ellipse class="kb-eye" cx="19" cy="22.5" rx="2.8" ry="3.2" fill="#5eead4"/><ellipse class="kb-eye" cx="29" cy="22.5" rx="2.8" ry="3.2" fill="#5eead4"/>' +
+    '<path d="M20 27.2q4 2.6 8 0" stroke="#5eead4" stroke-width="1.8" fill="none" stroke-linecap="round"/>' +
+    '<rect x="16" y="37" width="16" height="7" rx="3.5" fill="#dbe4ff"/></svg>';
+  var ICON_SEND = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M22 2 11 13M22 2l-7 20-4-9-9-4 20-7Z"/></svg>';
+  var ICON_CLOSE = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><path d="M18 6 6 18M6 6l12 12"/></svg>';
+  var ICON_RESET = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 12a9 9 0 1 0 3-6.7L3 8"/><path d="M3 3v5h5"/></svg>';
+  var ICON_WA = '<svg viewBox="0 0 24 24" fill="currentColor"><path d="M12 2a10 10 0 0 0-8.6 15.1L2 22l5-1.3A10 10 0 1 0 12 2Zm5.3 14.1c-.2.6-1.3 1.2-1.8 1.2-.5.1-1 .2-3.4-.7-2.9-1.1-4.7-4.1-4.9-4.3-.1-.2-1.2-1.6-1.2-3s.7-2.1 1-2.4c.3-.3.6-.3.8-.3h.6c.2 0 .4 0 .6.5l.9 2.1c.1.2.1.4 0 .6l-.4.6-.4.5c-.1.1-.3.3-.1.6.2.3.8 1.3 1.7 2.1 1.2 1 2.1 1.4 2.4 1.5.3.1.5.1.6-.1l.9-1c.2-.3.4-.2.7-.1l2 1c.3.1.5.2.5.4.1.1.1.6-.1 1.2Z"/></svg>';
+
+  var BUDGET = { key: 'budget', label: 'Budget', q: 'Roughly what budget do you have in mind?', options: ['Under US$300', 'US$300 – 1,000', 'US$1,000 – 3,000', 'US$3,000+', 'Not sure yet'] };
+  var TIMELINE = { key: 'timeline', label: 'Timeline', q: 'When do you need it?', options: ['As soon as possible', 'Within 2 weeks', 'Within 1 month', '2–3 months', 'Flexible'] };
+
+  var SERVICES = [
+    { id: 'app', emoji: '📱', name: 'App Development', desc: 'Mobile apps, web apps, SaaS platforms and custom software',
+      steps: [
+        { key: 'type', label: 'Project type', q: 'Great choice! What do you want to build?', options: ['Mobile app', 'Web app', 'SaaS platform', 'Custom software'] },
+        { key: 'stage', label: 'Current stage', q: 'Where are you starting from?', options: ['Just an idea', 'I have designs or a plan', 'Improve an existing app'] },
+        { key: 'users', label: 'Main users', q: 'Who will mainly use it?', options: ['My customers', 'My staff', 'Both'] },
+        BUDGET, TIMELINE] },
+    { id: 'web', emoji: '🌐', name: 'Website Development', desc: 'Business websites, e-commerce, portfolios and web platforms',
+      steps: [
+        { key: 'type', label: 'Website type', q: 'What kind of website do you need?', options: ['Business website', 'E-commerce shop', 'Portfolio', 'Web platform or portal'] },
+        { key: 'pages', label: 'Size', q: 'About how many pages?', options: ['1–5 pages', '6–15 pages', 'More than 15', 'Not sure'] },
+        { key: 'domain', label: 'Domain & hosting', q: 'Do you already have a domain name and hosting?', options: ['Yes, both', 'Domain only', 'No, I need help', 'Not sure'] },
+        { key: 'lang', label: 'Languages', q: 'Which languages should the site use?', options: ['English', 'Bangla', 'English + Bangla', 'English + Malay', 'Other'] },
+        BUDGET, TIMELINE] },
+    { id: 'docs', emoji: '📄', name: 'Document & Academic Services', desc: 'Research and thesis support, proposals, reports, CVs and documentation',
+      note: 'For academic work I give guidance, editing, formatting and data analysis support, so the work you submit stays your own.',
+      steps: [
+        { key: 'type', label: 'Document type', q: 'Which document do you need help with?', options: ['Research paper guidance & editing', 'Thesis support', 'Proposal', 'Business report', 'CV & cover letter', 'Technical documentation'] },
+        { key: 'help', label: 'Help needed', q: 'What kind of help do you need?', options: ['Structure & planning', 'Editing & proofreading', 'Formatting & references', 'Data analysis', 'Writing from my notes (business documents)'] },
+        { key: 'level', label: 'Purpose', q: 'What is it for?', options: ['University / research', 'Job application', 'Business', 'Other'] },
+        { key: 'deadline', label: 'Deadline', q: 'What is your deadline?', options: ['Within 3 days', 'Within 1 week', 'Within 2–4 weeks', 'Flexible'] }] },
+    { id: 'design', emoji: '🎨', name: 'UI/UX & Design', desc: 'Website interfaces, dashboards, branding and graphic design',
+      steps: [
+        { key: 'type', label: 'Design type', q: 'What should I design?', options: ['Website UI', 'Mobile app UI', 'Dashboard', 'Branding & logo', 'Social media graphics'] },
+        { key: 'brand', label: 'Existing brand', q: 'Do you already have a logo and brand colours?', options: ['Yes', 'Partly', 'No, start fresh'] },
+        { key: 'output', label: 'Deliverable', q: 'What do you need at the end?', options: ['Design files only', 'Design + build it', 'Not sure'] },
+        BUDGET, TIMELINE] },
+    { id: 'ai', emoji: '🤖', name: 'AI & Automation', desc: 'AI integration, chatbots, business automation and workflows',
+      steps: [
+        { key: 'type', label: 'Solution', q: 'What would you like to automate?', options: ['Website or WhatsApp chatbot', 'WhatsApp messages & reminders', 'Reports & data entry', 'Add AI to my existing system', 'A whole workflow'] },
+        { key: 'tools', label: 'Current tools', q: 'What do you use today?', options: ['Excel / Google Sheets', 'A CRM or software', 'WhatsApp', 'Mostly paper', 'Other'] },
+        { key: 'volume', label: 'Team size', q: 'How many people would use it?', options: ['Just me', '2–10', '11–50', '50+'] },
+        BUDGET, TIMELINE] },
+    { id: 'consult', emoji: '💼', name: 'Business & IT Consulting', desc: 'Digital transformation, technical consulting and business solutions',
+      steps: [
+        { key: 'area', label: 'Area', q: 'Which area do you need advice on?', options: ['Digital transformation', 'Choosing or fixing software', 'Fintech & remittance operations', 'Compliance documents (KYC, AML/CFT)', 'Product & SaaS strategy'] },
+        { key: 'business', label: 'Business type', q: 'What kind of business are you?', options: ['Startup', 'Small business', 'Money services / remittance', 'Education / agency', 'Other'] },
+        { key: 'format', label: 'Format', q: 'How would you like to work together?', options: ['One-off call', 'A written plan', 'Ongoing support'] },
+        TIMELINE] },
+    { id: 'custom', emoji: '✨', name: 'Custom Projects', desc: 'Any other technical, professional or business requirement',
+      steps: [
+        { key: 'kind', label: 'Project kind', q: 'Tell me a little about it. Which is closest?', options: ['Technical', 'Business', 'Data or research', 'Something else'] },
+        BUDGET, TIMELINE] }
+  ];
+
+  var TAIL = [
+    { key: 'details', label: 'Requirements', q: 'Please describe what you need in a few sentences. Goals, features, examples you like: anything that helps.', input: 'text', min: 10, skip: "I'll explain on WhatsApp" },
+    { key: 'name', label: 'Name', q: 'Thanks! What is your name?', input: 'text', min: 2 },
+    { key: 'contact', label: 'Phone / email', q: 'What is the best phone number (with country code) or email to reach you?', input: 'contact' },
+    { key: 'company', label: 'Company', q: 'Company or organisation name? (optional)', input: 'text', min: 1, skip: 'Skip' },
+    { key: 'prefer', label: 'Preferred contact', q: 'How would you like me to reply?', options: ['WhatsApp', 'Email', 'Phone call'] }
+  ];
+
+  var state, root, panel, log, form, input, sendBtn, err, hello, launch;
+
+  function el(tag, cls, text) { var e = document.createElement(tag); if (cls) e.className = cls; if (text != null) e.textContent = text; return e; }
+  function scroll() { requestAnimationFrame(function () { log.scrollTop = log.scrollHeight; }); }
+  function store(k, v) { try { if (v === undefined) return sessionStorage.getItem(k); sessionStorage.setItem(k, v); } catch (e) { return null; } }
+
+  function bot(text, cb, delay) {
+    var t = el('div', 'kb-typing'); t.innerHTML = '<i></i><i></i><i></i>'; log.appendChild(t); scroll();
+    setTimeout(function () { t.remove(); log.appendChild(el('div', 'kb-msg kb-bot', text)); scroll(); if (cb) cb(); }, delay == null ? 550 : delay);
+  }
+  function me(text) { log.appendChild(el('div', 'kb-msg kb-me', text)); scroll(); }
+  function clearChips() { var c = log.querySelectorAll('.kb-chips'); for (var i = 0; i < c.length; i++) c[i].remove(); }
+
+  function chips(list, onPick, opts) {
+    var wrap = el('div', 'kb-chips');
+    list.forEach(function (o) {
+      var b = el('button', 'kb-chip' + (opts && opts.svc ? ' kb-svc' : '') + (o.ghost ? ' kb-ghost' : ''));
+      b.type = 'button';
+      if (opts && opts.svc) {
+        var em = el('em', null, o.emoji), sp = el('span'); sp.appendChild(document.createTextNode(o.name)); sp.appendChild(el('small', null, o.desc));
+        b.appendChild(em); b.appendChild(sp);
+      } else b.textContent = o.label || o;
+      b.addEventListener('click', function () { clearChips(); onPick(o); });
+      wrap.appendChild(b);
+    });
+    log.appendChild(wrap); scroll();
+  }
+
+  function setInput(on, placeholder) {
+    input.disabled = !on; sendBtn.disabled = !on; input.value = ''; err.textContent = '';
+    input.placeholder = on ? (placeholder || 'Type your answer…') : 'Choose an option above';
+    if (on) setTimeout(function () { input.focus(); }, 50);
+  }
+
+  function start() {
+    state = { svc: null, answers: [], i: 0, steps: [], awaiting: null };
+    log.innerHTML = ''; setInput(false);
+    bot("Hi, I'm Khaled 👋 Khaleduzzaman's assistant.", function () {
+      bot('What do you need? How can I help you? Pick a service:', function () {
+        chips(SERVICES, pickService, { svc: true });
+      });
+    }, 350);
+  }
+
+  function pickService(s) {
+    me(s.emoji + ' ' + s.name);
+    state.svc = s; state.steps = s.steps.concat(TAIL); state.i = 0;
+    if (s.note) bot(s.note, next); else next();
+  }
+
+  function next() {
+    if (state.i >= state.steps.length) return summary();
+    var st = state.steps[state.i];
+    bot(st.q, function () {
+      if (st.options) {
+        setInput(false);
+        chips(st.options, function (o) { me(o); answer(st, o); });
+      } else {
+        state.awaiting = st;
+        setInput(true, st.input === 'contact' ? '+60 12 345 6789 or you@email.com' : (st.key === 'details' ? 'Describe your project…' : 'Type here…'));
+        if (st.skip) chips([{ label: st.skip, ghost: true }], function (o) { state.awaiting = null; setInput(false); me(o.label); answer(st, st.key === 'details' ? '(Will explain on WhatsApp)' : '—'); });
+      }
+    });
+  }
+
+  function answer(st, value) { state.answers.push({ key: st.key, label: st.label, value: value }); state.i++; next(); }
+
+  function submitText() {
+    var st = state && state.awaiting; if (!st) return;
+    var v = input.value.trim().replace(/\s+\n/g, '\n');
+    if (st.input === 'contact') {
+      var email = /^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(v), digits = v.replace(/[^\d]/g, '');
+      var phone = /^[+\d][\d\s()-]{6,}$/.test(v) && digits.length >= 8 && digits.length <= 15;
+      if (!email && !phone) { err.textContent = 'Please enter a valid phone number (with country code) or email.'; return; }
+    } else if (v.length < (st.min || 1)) {
+      err.textContent = st.key === 'details' ? 'A little more detail please (at least a sentence).' : 'Please type your answer.'; return;
+    }
+    if (v.length > 1500) v = v.slice(0, 1500);
+    clearChips(); state.awaiting = null; setInput(false); me(v); answer(st, v);
+  }
+
+  function ref() {
+    var d = new Date(), p = function (n) { return (n < 10 ? '0' : '') + n; };
+    return 'KZ-' + String(d.getFullYear()).slice(2) + p(d.getMonth() + 1) + p(d.getDate()) + '-' + Math.floor(1000 + Math.random() * 9000);
+  }
+
+  function summary() {
+    var id = ref(), lines = ['*New enquiry ' + id + '*', 'Service: ' + state.svc.name];
+    state.answers.forEach(function (a) { if (a.key !== 'details') lines.push(a.label + ': ' + a.value); });
+    var det = state.answers.filter(function (a) { return a.key === 'details'; })[0];
+    if (det) lines.push('', 'Requirements:', det.value);
+    lines.push('', 'Sent from ' + location.hostname + location.pathname);
+    var text = lines.join('\n');
+    var url = 'https://wa.me/' + WA_NUMBER + '?text=' + encodeURIComponent(text);
+
+    bot('Here is your enquiry. Tap the green button to send it to me on WhatsApp, and I will reply within one working day.', function () {
+      var card = el('div', 'kb-card'); card.appendChild(el('h4', null, 'Enquiry ' + id));
+      var dl = el('dl'); dl.appendChild(el('dt', null, 'Service')); dl.appendChild(el('dd', null, state.svc.name));
+      state.answers.forEach(function (a) { dl.appendChild(el('dt', null, a.label)); dl.appendChild(el('dd', null, a.value)); });
+      card.appendChild(dl);
+      var acts = el('div', 'kb-actions');
+      var wa = el('a', 'kb-wa'); wa.href = url; wa.target = '_blank'; wa.rel = 'noopener'; wa.innerHTML = ICON_WA; wa.appendChild(document.createTextNode('Send on WhatsApp'));
+      var copy = el('button', 'kb-sec', 'Copy enquiry text'); copy.type = 'button';
+      copy.addEventListener('click', function () {
+        var done = function () { copy.textContent = 'Copied'; setTimeout(function () { copy.textContent = 'Copy enquiry text'; }, 2000); };
+        if (navigator.clipboard) navigator.clipboard.writeText(text).then(done, function () { copy.textContent = 'Copy failed'; }); else copy.textContent = 'Copy not supported';
+      });
+      var again = el('button', 'kb-sec', 'Start a new enquiry'); again.type = 'button'; again.addEventListener('click', start);
+      acts.appendChild(wa); acts.appendChild(copy); acts.appendChild(again); card.appendChild(acts);
+      card.appendChild(el('p', 'kb-note', 'Nothing is saved on this website. Your details only go into the WhatsApp message you send.'));
+      log.appendChild(card); scroll();
+    });
+  }
+
+  function open() {
+    root.classList.add('kb-open'); hello.classList.remove('show'); store('kb-hello', 'off');
+    launch.setAttribute('aria-expanded', 'true'); panel.setAttribute('aria-hidden', 'false');
+    if (!state) start();
+    setTimeout(function () { (input.disabled ? panel.querySelector('.kb-chip, .kb-close') : input).focus(); }, 250);
+  }
+  function close() {
+    root.classList.remove('kb-open'); launch.setAttribute('aria-expanded', 'false'); panel.setAttribute('aria-hidden', 'true'); launch.focus();
+  }
+
+  function build() {
+    root = el('div', 'kb-root');
+    hello = el('div', 'kb-hello'); hello.setAttribute('role', 'status');
+    hello.appendChild(el("span", "kb-ht", "Hi, I'm Khaled 👋 What do you need? How can I help you?"));
+    hello.appendChild(el('small', null, 'Get a quote in under 2 minutes'));
+    var hx = el('button', 'kb-x', '×'); hx.type = 'button'; hx.setAttribute('aria-label', 'Dismiss');
+    hx.addEventListener('click', function (e) { e.stopPropagation(); hello.classList.remove('show'); store('kb-hello', 'off'); });
+    hello.appendChild(hx); hello.addEventListener('click', open);
+
+    launch = el('button', 'kb-launch'); launch.type = 'button';
+    launch.setAttribute('aria-label', 'Chat with Khaled, the enquiry assistant'); launch.setAttribute('aria-expanded', 'false'); launch.setAttribute('aria-controls', 'kb-panel');
+    launch.innerHTML = '<span class="kb-ring"></span>' + ROBOT + '<span class="kb-badge"></span>';
+    launch.addEventListener('click', function () { root.classList.contains('kb-open') ? close() : open(); });
+
+    panel = el('div', 'kb-panel'); panel.id = 'kb-panel'; panel.setAttribute('role', 'dialog'); panel.setAttribute('aria-label', 'Khaled enquiry assistant'); panel.setAttribute('aria-hidden', 'true');
+    var head = el('div', 'kb-head'); var av = el('div', 'kb-av'); av.innerHTML = ROBOT;
+    var who = el('div'); who.appendChild(el('b', null, 'Khaled')); who.appendChild(el('span', null, 'Assistant · replies within a day'));
+    var tools = el('div', 'kb-tools');
+    var rs = el('button'); rs.type = 'button'; rs.setAttribute('aria-label', 'Start over'); rs.title = 'Start over'; rs.innerHTML = ICON_RESET; rs.addEventListener('click', start);
+    var cl = el('button', 'kb-close'); cl.type = 'button'; cl.setAttribute('aria-label', 'Close chat'); cl.innerHTML = ICON_CLOSE; cl.addEventListener('click', close);
+    tools.appendChild(rs); tools.appendChild(cl); head.appendChild(av); head.appendChild(who); head.appendChild(tools);
+    log = el('div', 'kb-log'); log.setAttribute('aria-live', 'polite');
+    err = el('div', 'kb-err'); err.setAttribute('role', 'alert');
+    form = el('form', 'kb-form'); input = el('textarea'); input.rows = 1; input.setAttribute('aria-label', 'Your answer'); input.maxLength = 1500;
+    sendBtn = el('button'); sendBtn.type = 'submit'; sendBtn.setAttribute('aria-label', 'Send'); sendBtn.innerHTML = ICON_SEND;
+    form.appendChild(input); form.appendChild(sendBtn);
+    form.addEventListener('submit', function (e) { e.preventDefault(); submitText(); });
+    input.addEventListener('keydown', function (e) { if (e.key === 'Enter' && !e.shiftKey) { e.preventDefault(); submitText(); } });
+    input.addEventListener('input', function () { err.textContent = ''; input.style.height = 'auto'; input.style.height = Math.min(input.scrollHeight, 120) + 'px'; });
+    panel.appendChild(head); panel.appendChild(log); panel.appendChild(err); panel.appendChild(form);
+    root.appendChild(panel); root.appendChild(hello); root.appendChild(launch);
+    document.body.appendChild(root);
+    setInput(false);
+    document.addEventListener('keydown', function (e) { if (e.key === 'Escape' && root.classList.contains('kb-open')) close(); });
+    if (store('kb-hello') !== 'off') setTimeout(function () { if (!root.classList.contains('kb-open')) hello.classList.add('show'); }, 4000);
+    // Any link or button marked data-khaled opens the assistant
+    document.addEventListener('click', function (e) { var t = e.target.closest && e.target.closest('[data-khaled]'); if (t) { e.preventDefault(); open(); } });
+  }
+
+  if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', build); else build();
+})();
