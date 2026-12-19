@@ -1,4 +1,4 @@
-/* Khaled assistant: guided enquiry chat that builds a structured message and opens it in WhatsApp.
+/* Avi assistant: guided enquiry chat that builds a structured message and opens it in WhatsApp.
    Nothing is stored or sent anywhere except the WhatsApp chat the visitor opens themselves. */
 (function () {
   'use strict';
@@ -11,7 +11,7 @@
     '<g class="kb-head"><g class="kb-ant"><line x1="32" y1="9" x2="32" y2="3.5" stroke="#fff" stroke-width="2.6" stroke-linecap="round"/><circle cx="32" cy="3.5" r="3" fill="#4ade80"/></g>' +
     '<rect x="15" y="9" width="34" height="28" rx="11" fill="#fff"/>' +
     '<rect x="19" y="14" width="26" height="17" rx="8" fill="#0b1b4d"/>' +
-    '<ellipse class="kb-eye" cx="27" cy="22" rx="3" ry="3.4" fill="#5eead4"/><ellipse class="kb-eye" cx="37" cy="22" rx="3" ry="3.4" fill="#5eead4"/>' +
+    '<g class="kb-eyes"><ellipse class="kb-eye" cx="27" cy="22" rx="3" ry="3.4" fill="#5eead4"/><ellipse class="kb-eye" cx="37" cy="22" rx="3" ry="3.4" fill="#5eead4"/></g>' +
     '<path d="M28 27 q4 3 8 0" stroke="#5eead4" stroke-width="2" fill="none" stroke-linecap="round"/></g>' +
     '</g></svg>';
   var ICON_SEND = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M22 2 11 13M22 2l-7 20-4-9-9-4 20-7Z"/></svg>';
@@ -75,7 +75,65 @@
     { key: 'prefer', label: 'Preferred contact', q: 'How would you like me to reply?', options: ['WhatsApp', 'Email', 'Phone call'] }
   ];
 
-  var state, root, panel, log, form, input, sendBtn, err, hello, launch;
+  var state, root, panel, log, form, input, sendBtn, err, hello, launch, tipText, tipTimer, actTimer, lastPoint = null, lastMove = 0, seen = {};
+
+  /* Proactive tips: chosen by the part of the page under the mouse (or in view on phones), shown in order. */
+  var TIPS = {
+    start: ["Hi, I'm Avi 👋 What do you need? How can I help you?", 'Need an app, a website or an automation? Get a quote in 2 minutes.', 'Tap me and tell me about your project. I will send it to Khaleduzzaman.'],
+    'avigo-education': ['Running a coaching centre? Your first month of Avigo Education is free.', 'Fees, attendance and results in one app, in Bangla. Want to try it?'],
+    'avigo-reach': ['Got a big customer list? Avigo Reach turns it into WhatsApp campaigns.', 'Want a 30-day Avigo Reach pilot? Tap me to book a demo.'],
+    'msb-compliance': ['Running a remittance business? Get your KYC and AML/CFT policies written.', 'Need a Bank Negara-aligned agent SOP? Ask me for a quote.'],
+    services: ['Not sure which service fits? Tap me and I will help you choose.', 'Fixed price and a written plan before any work starts. Ask me!'],
+    contact: ['Faster than email: send your enquiry to WhatsApp through me.', 'Tell me what you need and get a reply within a day.'],
+    people: ['Want to work with Khaleduzzaman? Tell me what you need.', 'Hiring for a role or a project? I can pass it on right away.'],
+    work: ['Like what you see? Khaleduzzaman can build something similar for you.', 'Want an app like these for your business? Tap me.'],
+    research: ['Need research guidance or data analysis? Ask me.', 'Requirements to sort out? The pipeline can help. Tap me.'],
+    cv: ['Hiring? Tell me about the role and I will pass it on.', 'Prefer a quick chat over email? Tap me.']
+  };
+  var SECTION_TIPS = { products: 'start', about: 'people', journey: 'people', experience: 'people', skills: 'people', highlights: 'work', ventures: 'work', projects: 'work', research: 'research', cv: 'cv', contact: 'contact', services: 'services', 'avigo-education': 'avigo-education', 'avigo-reach': 'avigo-reach', 'msb-compliance': 'msb-compliance' };
+  var ACTS = ['kb-act-dance', 'kb-act-look', 'kb-act-jump', 'kb-act-dance'];
+
+  function sectionAt(x, y) {
+    var n = document.elementFromPoint(x, y), hit = null;
+    while (n && n !== document.body) { if (n.id && SECTION_TIPS[n.id]) { hit = n.id; break; } n = n.parentElement; }
+    return hit;
+  }
+  function currentTopic() {
+    var id = null;
+    if (lastPoint && Date.now() - lastMove < 15000) id = sectionAt(lastPoint[0], lastPoint[1]);
+    if (!id) id = sectionAt(innerWidth / 2, innerHeight * 0.45);
+    return (id && SECTION_TIPS[id]) || 'start';
+  }
+  function nextTip() {
+    var topic = currentTopic(), list = TIPS[topic], i = seen[topic] || 0;
+    seen[topic] = i + 1;
+    return list[i % list.length];
+  }
+  function trackPointer() {
+    var raf = 0;
+    document.addEventListener('mousemove', function (e) {
+      if (raf) return;
+      raf = requestAnimationFrame(function () { raf = 0; lastPoint = [e.clientX, e.clientY]; lastMove = Date.now(); });
+    }, { passive: true });
+    document.addEventListener('visibilitychange', function () { if (document.hidden) { clearTimeout(tipTimer); hideTip(); } else schedule(4000); });
+  }
+  function setAct(cls) {
+    root.classList.remove('kb-wave', 'kb-act-dance', 'kb-act-look', 'kb-act-jump');
+    if (cls) root.classList.add(cls);
+  }
+  function hideTip() { hello.classList.remove('show'); setAct(null); }
+  function schedule(ms) { clearTimeout(tipTimer); tipTimer = setTimeout(cycle, ms); }
+  // One cycle: wave and say a tip (about 4.5 s), then do something else (about 3 s), then the next tip.
+  function cycle() {
+    if (!root || root.classList.contains('kb-open') || document.hidden) return;
+    tipText.textContent = nextTip();
+    setAct('kb-wave'); hello.classList.add('show');
+    tipTimer = setTimeout(function () {
+      hello.classList.remove('show');
+      setAct(ACTS[Math.floor(Math.random() * ACTS.length)]);
+      tipTimer = setTimeout(function () { setAct(null); tipTimer = setTimeout(cycle, 600); }, 2600);
+    }, 4500);
+  }
 
   function el(tag, cls, text) { var e = document.createElement(tag); if (cls) e.className = cls; if (text != null) e.textContent = text; return e; }
   function scroll() { requestAnimationFrame(function () { log.scrollTop = log.scrollHeight; }); }
@@ -112,7 +170,7 @@
   function start() {
     state = { svc: null, answers: [], i: 0, steps: [], awaiting: null };
     log.innerHTML = ''; setInput(false);
-    bot("Hi, I'm Khaled 👋 Khaleduzzaman's assistant.", function () {
+    bot("Hi, I'm Avi 👋 Khaleduzzaman's assistant.", function () {
       bot('What do you need? How can I help you? Pick a service:', function () {
         chips(SERVICES, pickService, { svc: true });
       });
@@ -190,32 +248,33 @@
   }
 
   function open() {
-    root.classList.add('kb-open'); hello.classList.remove('show'); store('kb-hello', 'off');
+    root.classList.add('kb-open'); hideTip(); clearTimeout(tipTimer);
     launch.setAttribute('aria-expanded', 'true'); panel.setAttribute('aria-hidden', 'false');
     if (!state) start();
     setTimeout(function () { (input.disabled ? panel.querySelector('.kb-chip, .kb-close') : input).focus(); }, 250);
   }
   function close() {
     root.classList.remove('kb-open'); launch.setAttribute('aria-expanded', 'false'); panel.setAttribute('aria-hidden', 'true'); launch.focus();
+    schedule(20000);
   }
 
   function build() {
     root = el('div', 'kb-root');
-    hello = el('div', 'kb-hello'); hello.setAttribute('role', 'status');
-    hello.appendChild(el("span", "kb-ht", "Hi, I'm Khaled 👋 What do you need? How can I help you?"));
-    hello.appendChild(el('small', null, 'Get a quote in under 2 minutes'));
+    hello = el('div', 'kb-hello'); hello.setAttribute('aria-hidden', 'true');
+    tipText = el('span', 'kb-ht', ''); hello.appendChild(tipText);
+    hello.appendChild(el('small', null, 'Tap to chat · quote in 2 minutes'));
     var hx = el('button', 'kb-x', '×'); hx.type = 'button'; hx.setAttribute('aria-label', 'Dismiss');
-    hx.addEventListener('click', function (e) { e.stopPropagation(); hello.classList.remove('show'); store('kb-hello', 'off'); });
+    hx.addEventListener('click', function (e) { e.stopPropagation(); hideTip(); clearTimeout(tipTimer); schedule(90000); });
     hello.appendChild(hx); hello.addEventListener('click', open);
 
     launch = el('button', 'kb-launch'); launch.type = 'button';
-    launch.setAttribute('aria-label', 'Chat with Khaled, the enquiry assistant'); launch.setAttribute('aria-expanded', 'false'); launch.setAttribute('aria-controls', 'kb-panel');
+    launch.setAttribute('aria-label', 'Chat with Avi, the enquiry assistant'); launch.setAttribute('aria-expanded', 'false'); launch.setAttribute('aria-controls', 'kb-panel');
     launch.innerHTML = '<span class="kb-ring"></span>' + ROBOT + '<span class="kb-badge"></span>';
     launch.addEventListener('click', function () { root.classList.contains('kb-open') ? close() : open(); });
 
-    panel = el('div', 'kb-panel'); panel.id = 'kb-panel'; panel.setAttribute('role', 'dialog'); panel.setAttribute('aria-label', 'Khaled enquiry assistant'); panel.setAttribute('aria-hidden', 'true');
+    panel = el('div', 'kb-panel'); panel.id = 'kb-panel'; panel.setAttribute('role', 'dialog'); panel.setAttribute('aria-label', 'Avi enquiry assistant'); panel.setAttribute('aria-hidden', 'true');
     var head = el('div', 'kb-head'); var av = el('div', 'kb-av'); av.innerHTML = ROBOT;
-    var who = el('div'); who.appendChild(el('b', null, 'Khaled')); who.appendChild(el('span', null, 'Assistant · replies within a day'));
+    var who = el('div'); who.appendChild(el('b', null, 'Avi')); who.appendChild(el('span', null, "Khaleduzzaman's assistant · replies within a day"));
     var tools = el('div', 'kb-tools');
     var rs = el('button'); rs.type = 'button'; rs.setAttribute('aria-label', 'Start over'); rs.title = 'Start over'; rs.innerHTML = ICON_RESET; rs.addEventListener('click', start);
     var cl = el('button', 'kb-close'); cl.type = 'button'; cl.setAttribute('aria-label', 'Close chat'); cl.innerHTML = ICON_CLOSE; cl.addEventListener('click', close);
@@ -233,7 +292,7 @@
     document.body.appendChild(root);
     setInput(false);
     document.addEventListener('keydown', function (e) { if (e.key === 'Escape' && root.classList.contains('kb-open')) close(); });
-    if (store('kb-hello') !== 'off') setTimeout(function () { if (!root.classList.contains('kb-open')) hello.classList.add('show'); }, 4000);
+    trackPointer(); schedule(3000);
     // Any link or button marked data-khaled opens the assistant
     document.addEventListener('click', function (e) { var t = e.target.closest && e.target.closest('[data-khaled]'); if (t) { e.preventDefault(); open(); } });
   }

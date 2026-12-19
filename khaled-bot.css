@@ -1,4 +1,4 @@
-/* Khaled assistant: floating enquiry chat that hands off to WhatsApp */
+/* Avi assistant: floating enquiry chat that hands off to WhatsApp */
 .kb-root{--kb-blue:var(--blue,#0a5cff);--kb-bg:var(--card,#fff);--kb-surface:var(--surface,#f3f6ff);--kb-ink:var(--ink,#0b0d12);--kb-mute:var(--mute,#5d6472);--kb-line:var(--line,#e3e6eb);
   position:fixed;right:22px;bottom:22px;z-index:9999;font-family:"Figtree",system-ui,-apple-system,"Segoe UI",sans-serif;color:var(--kb-ink)}
 .kb-root *{box-sizing:border-box}
@@ -14,13 +14,24 @@
 .kb-launch .kb-badge{position:absolute;top:2px;right:2px;width:16px;height:16px;border-radius:50%;background:#22c55e;border:3px solid #fff}
 .kb-robot{width:54px;height:54px;overflow:visible}
 .kb-robot .kb-eye{transform-origin:center;animation:kb-blink 4.5s infinite}
-.kb-robot .kb-ant{transform-box:view-box;transform-origin:32px 9px;animation:kb-wiggle 1.2s ease-in-out infinite}
-.kb-robot .kb-dance{transform-box:view-box;transform-origin:32px 54px;animation:kb-dance 1.6s ease-in-out infinite}
-.kb-robot .kb-head{transform-box:view-box;transform-origin:32px 37px;animation:kb-nod 1.6s ease-in-out infinite}
-.kb-robot .kb-arm-r{transform-box:view-box;transform-origin:47px 40px;animation:kb-wave .8s ease-in-out infinite}
-.kb-robot .kb-arm-l{transform-box:view-box;transform-origin:17px 40px;animation:kb-swing 1.6s ease-in-out infinite}
+.kb-robot *{transform-box:view-box}
+.kb-robot .kb-ant{transform-origin:32px 9px;animation:kb-wiggle 2.4s ease-in-out infinite}
+.kb-robot .kb-dance{transform-origin:32px 54px;animation:kb-sway 3.2s ease-in-out infinite}
+.kb-robot .kb-head{transform-origin:32px 37px}
+.kb-robot .kb-arm-r{transform-origin:47px 40px;transform:rotate(95deg);animation:kb-rest-r 3.2s ease-in-out infinite}
+.kb-robot .kb-arm-l{transform-origin:17px 40px;animation:kb-rest-l 3.2s ease-in-out infinite}
 .kb-robot .kb-eye{transform-box:fill-box}
-.kb-head .kb-av .kb-robot .kb-dance,.kb-head .kb-av .kb-robot .kb-head{animation-duration:3.2s}
+/* Wave while a tip is showing */
+.kb-wave .kb-launch .kb-arm-r{animation:kb-wave .5s ease-in-out infinite}
+.kb-wave .kb-launch .kb-head{animation:kb-nod 1s ease-in-out infinite}
+/* Things to do between tips */
+.kb-act-dance .kb-launch .kb-dance{animation:kb-dance .7s ease-in-out infinite}
+.kb-act-dance .kb-launch .kb-arm-r{animation:kb-pump .7s ease-in-out infinite}
+.kb-act-dance .kb-launch .kb-arm-l{animation:kb-swing .7s ease-in-out infinite}
+.kb-act-look .kb-launch .kb-eyes{animation:kb-look 2.6s ease-in-out}
+.kb-act-look .kb-launch .kb-head{animation:kb-tilt 2.6s ease-in-out}
+.kb-act-jump .kb-launch{animation:kb-jump .65s cubic-bezier(.3,.7,.4,1) 2}
+.kb-act-jump .kb-launch .kb-arm-r,.kb-act-jump .kb-launch .kb-arm-l{animation:kb-cheer .65s ease-in-out 2}
 .kb-open .kb-launch{animation:none}
 
 /* Proactive bubble */
@@ -90,11 +101,19 @@
 @keyframes kb-bob{0%,100%{transform:translateY(0)}50%{transform:translateY(-6px)}}
 @keyframes kb-ping{0%{opacity:.7;transform:scale(1)}80%,100%{opacity:0;transform:scale(1.35)}}
 @keyframes kb-blink{0%,92%,100%{transform:scaleY(1)}95%{transform:scaleY(.1)}}
-@keyframes kb-wiggle{0%,100%{transform:rotate(-14deg)}50%{transform:rotate(14deg)}}
-@keyframes kb-wave{0%,100%{transform:rotate(-12deg)}50%{transform:rotate(28deg)}}
-@keyframes kb-swing{0%,100%{transform:rotate(10deg)}50%{transform:rotate(-22deg)}}
-@keyframes kb-dance{0%,100%{transform:rotate(-7deg) translateY(0)}25%{transform:rotate(0) translateY(-2px)}50%{transform:rotate(7deg) translateY(0)}75%{transform:rotate(0) translateY(-2px)}}
-@keyframes kb-nod{0%,100%{transform:rotate(4deg)}50%{transform:rotate(-4deg)}}
+@keyframes kb-wiggle{0%,100%{transform:rotate(-12deg)}50%{transform:rotate(12deg)}}
+@keyframes kb-sway{0%,100%{transform:rotate(-3deg)}50%{transform:rotate(3deg)}}
+@keyframes kb-rest-r{0%,100%{transform:rotate(95deg)}50%{transform:rotate(85deg)}}
+@keyframes kb-rest-l{0%,100%{transform:rotate(0)}50%{transform:rotate(-8deg)}}
+@keyframes kb-wave{0%,100%{transform:rotate(-14deg)}50%{transform:rotate(26deg)}}
+@keyframes kb-nod{0%,100%{transform:rotate(5deg)}50%{transform:rotate(-5deg)}}
+@keyframes kb-dance{0%,100%{transform:rotate(-9deg) translateY(0)}25%{transform:rotate(0) translateY(-3px)}50%{transform:rotate(9deg) translateY(0)}75%{transform:rotate(0) translateY(-3px)}}
+@keyframes kb-pump{0%,100%{transform:rotate(10deg)}50%{transform:rotate(-30deg)}}
+@keyframes kb-swing{0%,100%{transform:rotate(15deg)}50%{transform:rotate(-30deg)}}
+@keyframes kb-look{0%,100%{transform:translateX(0)}20%,40%{transform:translateX(-3px)}60%,80%{transform:translateX(3px)}}
+@keyframes kb-tilt{0%,100%{transform:rotate(0)}30%{transform:rotate(-8deg)}70%{transform:rotate(8deg)}}
+@keyframes kb-jump{0%,100%{transform:translateY(0) scale(1)}15%{transform:translateY(0) scale(1.06,.92)}50%{transform:translateY(-18px) scale(.96,1.05)}85%{transform:translateY(0) scale(1.05,.95)}}
+@keyframes kb-cheer{0%,100%{transform:rotate(0)}50%{transform:rotate(-40deg)}}
 @keyframes kb-in{from{opacity:0;transform:translateY(6px)}to{opacity:1;transform:none}}
 @keyframes kb-dot{0%,100%{opacity:.3;transform:translateY(0)}50%{opacity:1;transform:translateY(-3px)}}
 
@@ -107,6 +126,6 @@
   .kb-open .kb-launch{display:none}
 }
 @media (prefers-reduced-motion:reduce){
-  .kb-launch,.kb-launch .kb-ring,.kb-robot .kb-eye,.kb-robot .kb-ant,.kb-robot .kb-dance,.kb-robot .kb-head,.kb-robot .kb-arm-r,.kb-robot .kb-arm-l,.kb-msg,.kb-chips,.kb-card,.kb-typing i{animation:none!important}
+  .kb-launch,.kb-launch .kb-ring,.kb-robot .kb-eye,.kb-robot .kb-ant,.kb-robot .kb-dance,.kb-robot .kb-head,.kb-robot .kb-arm-r,.kb-robot .kb-arm-l,.kb-robot .kb-eyes,.kb-msg,.kb-chips,.kb-card,.kb-typing i{animation:none!important}
 }
 .kb-hello .kb-ht{display:block}
